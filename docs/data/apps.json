@@ -1,12 +1,23 @@
 {
-  "updatedAt": "2026-12-03T23:20:00+03:00",
+  "updatedAt": "2026-12-04T00:25:55+03:00",
   "apps": [
     {
       "id": "valostore",
       "name": "ValoStore",
-      "description": "",
+      "description": "ValoStore, VALORANT günlük mağazanı, vitrin paketlerini, aksesuar mağazanı, Gece Pazarı'nı ve VP/RP/KC bakiyeni telefondan takip etmeni sağlayan bir uygulamadır. Tüm skinleri ve envanterini inceleyebilir, istediğin skin mağazana geldiğinde bildirim almak için takip listesi oluşturabilirsin.",
       "createdAt": "2026-12-03T23:20:00+03:00",
-      "releases": []
+      "releases": [
+        {
+          "id": "rel_20261204002555_8f6406",
+          "buildType": "release",
+          "version": "V1.1",
+          "fileName": "valostore-v1.1.apk",
+          "originalFileName": "app-release.apk",
+          "filePath": "apks/valostore/valostore-v1.1.apk",
+          "sizeBytes": 9642005,
+          "uploadedAt": "2026-12-04T00:25:55+03:00"
+        }
+      ]
     },
     {
       "id": "canakkalenext",
