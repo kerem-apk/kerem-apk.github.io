@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T00:25:55+03:00",
+  "updatedAt": "2026-12-04T00:28:27+03:00",
   "apps": [
     {
       "id": "valostore",
@@ -22,9 +22,20 @@
     {
       "id": "canakkalenext",
       "name": "ÇanakkaleNext",
-      "description": "",
+      "description": "ÇanakkaleNext, Çanakkale şehir içi otobüs hatlarını ve araçlarını harita üzerinden canlı takip etmeyi sağlayan bir Android ulaşım uygulamasıdır. Haritada anlık araç konumlarını, duraklara yaklaşan otobüsleri, hat güzergâhlarını, güncel sefer saatlerini, çalışan dosya bilgilerini ve geçmiş sefer kayıtlarını tek ekranda hızlıca görüntülemeni sağlar.",
       "createdAt": "2026-12-03T23:20:00+03:00",
-      "releases": []
+      "releases": [
+        {
+          "id": "rel_20261204002827_fa40a2",
+          "buildType": "debug",
+          "version": null,
+          "fileName": "canakkalenext-debug-20261204-0028.apk",
+          "originalFileName": "app-debug.apk",
+          "filePath": "apks/canakkalenext/canakkalenext-debug-20261204-0028.apk",
+          "sizeBytes": 50761883,
+          "uploadedAt": "2026-12-04T00:28:27+03:00"
+        }
+      ]
     }
   ]
 }
