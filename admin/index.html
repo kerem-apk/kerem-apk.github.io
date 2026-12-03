@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APK Yönetim Paneli (Sadece Bu Cihaz)</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-hover: #047857;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn-bg: #fffbeb;
+      --warn-text: #b45309;
+      --warn-border: #fde68a;
+      --release-bg: #ecfdf5;
+      --release-text: #047857;
+      --release-border: #a7f3d0;
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --surface: #171a21;
+        --surface-subtle: #1e222b;
+        --border: #2a2f3a;
+        --text: #f3f4f6;
+        --text-muted: #9ca3af;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --success: #10b981;
+        --success-hover: #059669;
+        --danger: #f87171;
+        --danger-bg: rgba(239, 68, 68, 0.14);
+        --danger-border: rgba(239, 68, 68, 0.3);
+        --warn-bg: rgba(245, 158, 11, 0.14);
+        --warn-text: #fbbf24;
+        --warn-border: rgba(245, 158, 11, 0.3);
+        --release-bg: rgba(16, 185, 129, 0.14);
+        --release-text: #34d399;
+        --release-border: rgba(16, 185, 129, 0.3);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .local-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--release-bg);
+      color: var(--release-text);
+      border: 1px solid var(--release-border);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--success-hover);
+      border-color: var(--success-hover);
+    }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 0.82rem;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 0.82rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .git-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+    }
+
+    .git-info {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .git-info a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .git-info a:hover {
+      text-decoration: underline;
+    }
+
+    .git-setup-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .git-setup-row input {
+      flex: 1 1 280px;
+    }
+
+    .git-steps {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--primary);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dropzone-main {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .dropzone-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      max-width: 340px;
+    }
+
+    .seg-option {
+      position: relative;
+    }
+
+    .seg-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .seg-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-option input:checked + label[data-type="debug"] {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .seg-option input:checked + label[data-type="release"] {
+      background: var(--release-bg);
+      color: var(--release-text);
+      border-color: var(--release-border);
+    }
+
+    .progress-wrap {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.12s ease;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      white-space: pre-line;
+      border: 1px solid transparent;
+    }
+
+    .alert-success {
+      background: var(--release-bg);
+      color: var(--release-text);
+      border-color: var(--release-border);
+    }
+
+    .alert-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .apps-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .managed-app {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface-subtle);
+    }
+
+    .managed-app-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .managed-app h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .managed-app-desc {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      white-space: pre-line;
+    }
+
+    .app-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .release-list {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .release-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-release {
+      background: var(--release-bg);
+      color: var(--release-text);
+      border-color: var(--release-border);
+    }
+
+    .badge-debug {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .badge-version {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .badge-latest {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .release-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .edit-desc-box {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .edit-desc-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pending-dot {
+      display: inline-block;
+      min-width: 20px;
+      padding: 0 6px;
+      height: 20px;
+      line-height: 20px;
+      text-align: center;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .muted-empty {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>
+          APK Yönetim Paneli
+          <span class="local-pill">Sadece Bu Cihaz</span>
+        </h1>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn" href="/site/" target="_blank" rel="noopener">Siteyi Önizle</a>
+        <button id="publishBtn" class="btn btn-success" type="button">
+          <span id="publishBtnLabel">GitHub'a Yayınla</span>
+          <span id="pendingBadge" class="pending-dot" hidden>0</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="globalAlert" class="alert" hidden></div>
+
+    <section class="card git-bar" id="gitCard">
+      <div class="git-info" id="gitStatusText">GitHub durumu kontrol ediliyor...</div>
+      <div id="gitBarActions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      <div id="gitSetupBox" style="width:100%;" hidden>
+        <div class="git-setup-row">
+          <input id="remoteUrlInput" type="url" placeholder="https://github.com/kullaniciadi/proje-sitesi.git" />
+          <button id="saveRemoteBtn" class="btn btn-primary" type="button">Bağla</button>
+        </div>
+        <ol class="git-steps">
+          <li>GitHub'da yeni (boş, <strong>Public</strong>) bir repo oluştur ve adresini yukarıya yapıştırıp <strong>Bağla</strong> de.</li>
+          <li>Sağ üstten <strong>GitHub'a Yayınla</strong> butonuna bas.</li>
+          <li>GitHub repo sayfasında <strong>Settings &rarr; Pages &rarr; Branch: main / Folder: /docs</strong> seçip kaydet.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Yeni APK Ekle</h2>
+      <form id="uploadForm" novalidate>
+        <div class="field">
+          <label class="field-label" for="appSelect">Uygulama</label>
+          <select id="appSelect"></select>
+        </div>
+
+        <div class="field" id="newAppNameField" hidden>
+          <label class="field-label" for="newAppName">Yeni Uygulama Adı</label>
+          <input id="newAppName" type="text" placeholder="Örn: ValoStore" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="appDescription">Uygulama Tanımı</label>
+          <textarea id="appDescription" placeholder="Arkadaşlarının göreceği kısa uygulama açıklaması..."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label">APK Dosyası</label>
+          <div class="dropzone" id="dropzone">
+            <input id="apkFileInput" type="file" accept=".apk,application/vnd.android.package-archive" />
+            <div class="dropzone-main" id="dropzoneTitle">APK dosyasını seç veya buraya sürükle</div>
+            <div class="dropzone-sub" id="dropzoneSub">Yalnızca .apk dosyaları</div>
+          </div>
+          <div id="sizeWarning" class="alert alert-warn" style="margin-top:10px;margin-bottom:0;" hidden></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Yapı Türü</label>
+          <div class="segmented">
+            <div class="seg-option">
+              <input type="radio" name="buildType" id="typeDebug" value="debug" checked />
+              <label for="typeDebug" data-type="debug">Debug</label>
+            </div>
+            <div class="seg-option">
+              <input type="radio" name="buildType" id="typeRelease" value="release" />
+              <label for="typeRelease" data-type="release">Release</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" id="versionField" hidden>
+          <label class="field-label" for="versionInput">Versiyon No</label>
+          <input id="versionInput" type="text" placeholder="Örn: 1.0.0" autocomplete="off" />
+        </div>
+
+        <div id="uploadProgressWrap" class="progress-wrap" hidden>
+          <div id="uploadProgressBar" class="progress-bar"></div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <button id="submitBtn" class="btn btn-primary" type="submit">APK Ekle</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Uygulamalar ve Sürüm Geçmişi</h2>
+      <div id="managedApps" class="apps-stack">
+        <div class="muted-empty">Yükleniyor...</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const LOCAL_TOKEN = "{{LOCAL_TOKEN}}";
+      const NEW_APP_VALUE = "__new__";
+      const GITHUB_WARN_BYTES = 95 * 1024 * 1024;
+      const GITHUB_MAX_BYTES = 100 * 1024 * 1024;
+
+      let catalog = { apps: [] };
+      let gitState = null;
+      let selectedFile = null;
+      let showGitSetup = false;
+
+      const globalAlert = document.getElementById("globalAlert");
+      const publishBtn = document.getElementById("publishBtn");
+      const publishBtnLabel = document.getElementById("publishBtnLabel");
+      const pendingBadge = document.getElementById("pendingBadge");
+      const gitStatusText = document.getElementById("gitStatusText");
+      const gitBarActions = document.getElementById("gitBarActions");
+      const gitSetupBox = document.getElementById("gitSetupBox");
+      const remoteUrlInput = document.getElementById("remoteUrlInput");
+      const saveRemoteBtn = document.getElementById("saveRemoteBtn");
+
+      const uploadForm = document.getElementById("uploadForm");
+      const appSelect = document.getElementById("appSelect");
+      const newAppNameField = document.getElementById("newAppNameField");
+      const newAppNameInput = document.getElementById("newAppName");
+      const appDescriptionInput = document.getElementById("appDescription");
+      const dropzone = document.getElementById("dropzone");
+      const apkFileInput = document.getElementById("apkFileInput");
+      const dropzoneTitle = document.getElementById("dropzoneTitle");
+      const dropzoneSub = document.getElementById("dropzoneSub");
+      const sizeWarning = document.getElementById("sizeWarning");
+      const typeDebug = document.getElementById("typeDebug");
+      const typeRelease = document.getElementById("typeRelease");
+      const versionField = document.getElementById("versionField");
+      const versionInput = document.getElementById("versionInput");
+      const submitBtn = document.getElementById("submitBtn");
+      const uploadProgressWrap = document.getElementById("uploadProgressWrap");
+      const uploadProgressBar = document.getElementById("uploadProgressBar");
+      const managedAppsEl = document.getElementById("managedApps");
+
+      function showAlert(message, type) {
+        globalAlert.textContent = message;
+        globalAlert.className = "alert alert-" + (type || "success");
+        globalAlert.hidden = false;
+      }
+
+      function hideAlert() {
+        globalAlert.hidden = true;
+      }
+
+      function formatBytes(bytes) {
+        if (typeof bytes !== "number" || bytes <= 0) return "";
+        const units = ["B", "KB", "MB", "GB"];
+        let s = bytes;
+        let idx = 0;
+        while (s >= 1024 && idx < units.length - 1) {
+          s /= 1024;
+          idx++;
+        }
+        return s.toFixed(idx === 0 ? 0 : 1) + " " + units[idx];
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        return new Intl.DateTimeFormat("tr-TR", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(d);
+      }
+
+      function formatVersion(v) {
+        if (!v) return "";
+        const s = String(v).trim();
+        return s.toLowerCase().startsWith("v") ? s : "v" + s;
+      }
+
+      function updateBuildTypeUI() {
+        const isRelease = typeRelease.checked;
+        versionField.hidden = !isRelease;
+        if (!isRelease) {
+          versionInput.value = "";
+        }
+      }
+
+      function updateSelectedAppUI() {
+        const val = appSelect.value;
+        if (val === NEW_APP_VALUE) {
+          newAppNameField.hidden = false;
+          appDescriptionInput.value = "";
+        } else {
+          newAppNameField.hidden = true;
+          newAppNameInput.value = "";
+          const found = catalog.apps.find(function (a) { return a.id === val; });
+          appDescriptionInput.value = found ? (found.description || "") : "";
+        }
+      }
+
+      function setSelectedFile(file) {
+        selectedFile = file || null;
+        sizeWarning.hidden = true;
+        if (!selectedFile) {
+          dropzoneTitle.textContent = "APK dosyasını seç veya buraya sürükle";
+          dropzoneSub.textContent = "Yalnızca .apk dosyaları";
+          return;
+        }
+        dropzoneTitle.textContent = selectedFile.name;
+        dropzoneSub.textContent = formatBytes(selectedFile.size);
+        if (selectedFile.size > GITHUB_MAX_BYTES) {
+          sizeWarning.textContent =
+            "Uyarı: Bu dosya 100 MB'den büyük (" + formatBytes(selectedFile.size) + "). GitHub standart git push için tek dosyada 100 MB sınırı uygular.";
+          sizeWarning.hidden = false;
+        } else if (selectedFile.size > GITHUB_WARN_BYTES) {
+          sizeWarning.textContent =
+            "Bilgi: Bu dosya 100 MB GitHub sınırına çok yakın (" + formatBytes(selectedFile.size) + ").";
+          sizeWarning.hidden = false;
+        }
+      }
+
+      function renderAppSelect(preserveValue) {
+        const previous = preserveValue !== undefined ? preserveValue : appSelect.value;
+        appSelect.innerHTML = "";
+        catalog.apps.forEach(function (app) {
+          const opt = document.createElement("option");
+          opt.value = app.id;
+          opt.textContent = app.name;
+          appSelect.appendChild(opt);
+        });
+        const newOpt = document.createElement("option");
+        newOpt.value = NEW_APP_VALUE;
+        newOpt.textContent = "+ Yeni Uygulama Ekle";
+        appSelect.appendChild(newOpt);
+
+        if (previous && Array.from(appSelect.options).some(function (o) { return o.value === previous; })) {
+          appSelect.value = previous;
+        } else if (catalog.apps.length > 0) {
+          appSelect.value = catalog.apps[0].id;
+        } else {
+          appSelect.value = NEW_APP_VALUE;
+        }
+        updateSelectedAppUI();
+      }
+
+      function renderManagedApps() {
+        managedAppsEl.innerHTML = "";
+        if (!catalog.apps.length) {
+          const p = document.createElement("div");
+          p.className = "muted-empty";
+          p.textContent = "Henüz uygulama yok. Yukarıdan '+ Yeni Uygulama Ekle' ile ekleyebilirsiniz.";
+          managedAppsEl.appendChild(p);
+          return;
+        }
+
+        catalog.apps.forEach(function (app) {
+          const box = document.createElement("div");
+          box.className = "managed-app";
+
+          const head = document.createElement("div");
+          head.className = "managed-app-head";
+
+          const info = document.createElement("div");
+          const h3 = document.createElement("h3");
+          h3.textContent = app.name;
+          info.appendChild(h3);
+
+          const desc = document.createElement("p");
+          desc.className = "managed-app-desc";
+          desc.textContent = app.description ? app.description : "Tanım girilmemiş.";
+          info.appendChild(desc);
+
+          const actions = document.createElement("div");
+          actions.className = "app-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-sm";
+          editBtn.textContent = "Tanımı Düzenle";
+          editBtn.addEventListener("click", function () {
+            openDescriptionEditor(box, app);
+          });
+
+          const delAppBtn = document.createElement("button");
+          delAppBtn.type = "button";
+          delAppBtn.className = "btn btn-danger-outline";
+          delAppBtn.textContent = "Uygulamayı Sil";
+          delAppBtn.addEventListener("click", function () {
+            deleteApp(app);
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delAppBtn);
+          head.appendChild(info);
+          head.appendChild(actions);
+          box.appendChild(head);
+
+          const releases = Array.isArray(app.releases) ? app.releases : [];
+          if (!releases.length) {
+            const empty = document.createElement("div");
+            empty.className = "muted-empty";
+            empty.textContent = "Henüz APK yüklenmedi.";
+            box.appendChild(empty);
+          } else {
+            const ul = document.createElement("ul");
+            ul.className = "release-list";
+
+            releases.forEach(function (rel, idx) {
+              const li = document.createElement("li");
+              li.className = "release-row";
+
+              const left = document.createElement("div");
+              const badges = document.createElement("div");
+              badges.className = "badges";
+
+              if (idx === 0) {
+                const latestBadge = document.createElement("span");
+                latestBadge.className = "badge badge-latest";
+                latestBadge.textContent = "Güncel";
+                badges.appendChild(latestBadge);
+              }
+
+              const typeBadge = document.createElement("span");
+              const isRel = rel.buildType === "release";
+              typeBadge.className = "badge " + (isRel ? "badge-release" : "badge-debug");
+              typeBadge.textContent = isRel ? "Release" : "Debug";
+              badges.appendChild(typeBadge);
+
+              if (isRel && rel.version) {
+                const verBadge = document.createElement("span");
+                verBadge.className = "badge badge-version";
+                verBadge.textContent = formatVersion(rel.version);
+                badges.appendChild(verBadge);
+              }
+
+              left.appendChild(badges);
+
+              const meta = document.createElement("div");
+              meta.className = "release-meta";
+              const parts = [rel.fileName];
+              const sz = formatBytes(rel.sizeBytes);
+              if (sz) parts.push(sz);
+              const dt = formatDate(rel.uploadedAt);
+              if (dt) parts.push(dt);
+              meta.textContent = parts.join(" • ");
+              left.appendChild(meta);
+
+              const right = document.createElement("div");
+              right.className = "app-actions";
+
+              const dlLink = document.createElement("a");
+              dlLink.className = "btn btn-sm";
+              dlLink.href = "/site/" + String(rel.filePath || "").split("/").map(encodeURIComponent).join("/");
+              dlLink.setAttribute("download", rel.fileName || "app.apk");
+              dlLink.textContent = "İndir";
+
+              const delRelBtn = document.createElement("button");
+              delRelBtn.type = "button";
+              delRelBtn.className = "btn btn-danger-outline";
+              delRelBtn.textContent = "Sil";
+              delRelBtn.addEventListener("click", function () {
+                deleteRelease(app, rel);
+              });
+
+              right.appendChild(dlLink);
+              right.appendChild(delRelBtn);
+
+              li.appendChild(left);
+              li.appendChild(right);
+              ul.appendChild(li);
+            });
+
+            box.appendChild(ul);
+          }
+
+          managedAppsEl.appendChild(box);
+        });
+      }
+
+      function openDescriptionEditor(containerEl, app) {
+        if (containerEl.querySelector(".edit-desc-box")) return;
+
+        const wrap = document.createElement("div");
+        wrap.className = "edit-desc-box";
+
+        const ta = document.createElement("textarea");
+        ta.value = app.description || "";
+        ta.placeholder = "Uygulama tanımı...";
+
+        const row = document.createElement("div");
+        row.className = "edit-desc-actions";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "btn btn-primary btn-sm";
+        saveBtn.textContent = "Kaydet";
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "btn btn-sm";
+        cancelBtn.textContent = "İptal";
+
+        cancelBtn.addEventListener("click", function () {
+          wrap.remove();
+        });
+
+        saveBtn.addEventListener("click", async function () {
+          saveBtn.disabled = true;
+          try {
+            const res = await fetch("/api/apps/" + encodeURIComponent(app.id), {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Local-Token": LOCAL_TOKEN
+              },
+              body: JSON.stringify({ description: ta.value.trim() })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Kaydedilemedi.");
+            showAlert("'" + app.name + "' tanımı güncellendi.", "success");
+            await refreshAll(appSelect.value);
+          } catch (err) {
+            showAlert(err.message, "error");
+            saveBtn.disabled = false;
+          }
+        });
+
+        row.appendChild(saveBtn);
+        row.appendChild(cancelBtn);
+        wrap.appendChild(ta);
+        wrap.appendChild(row);
+        containerEl.insertBefore(wrap, containerEl.children[1] || null);
+        ta.focus();
+      }
+
+      async function deleteRelease(app, rel) {
+        const label = rel.buildType === "release" && rel.version
+          ? app.name + " " + formatVersion(rel.version)
+          : app.name + " (" + rel.fileName + ")";
+        if (!window.confirm(label + " APK dosyasını silmek istediğine emin misin?")) return;
+
+        try {
+          const res = await fetch(
+            "/api/apps/" + encodeURIComponent(app.id) + "/releases/" + encodeURIComponent(rel.id),
+            {
+              method: "DELETE",
+              headers: { "X-Local-Token": LOCAL_TOKEN }
+            }
+          );
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Silinemedi.");
+          showAlert("APK silindi. Değişikliğin siteye yansıması için GitHub'a Yayınla'ya basabilirsin.", "success");
+          await refreshAll(appSelect.value);
+        } catch (err) {
+          showAlert(err.message, "error");
+        }
+      }
+
+      async function deleteApp(app) {
+        if (!window.confirm("'" + app.name + "' uygulamasını ve tüm APK geçmişini silmek istediğine emin misin?")) return;
+        try {
+          const res = await fetch("/api/apps/" + encodeURIComponent(app.id), {
+            method: "DELETE",
+            headers: { "X-Local-Token": LOCAL_TOKEN }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Silinemedi.");
+          showAlert("'" + app.name + "' silindi.", "success");
+          await refreshAll();
+        } catch (err) {
+          showAlert(err.message, "error");
+        }
+      }
+
+      function renderGitStatus() {
+        gitBarActions.innerHTML = "";
+        if (!gitState || !gitState.gitAvailable) {
+          gitStatusText.textContent = "Bu bilgisayarda Git bulunamadı.";
+          publishBtn.disabled = true;
+          gitSetupBox.hidden = true;
+          return;
+        }
+
+        const pendingTotal = (gitState.changedFilesCount || 0) + (gitState.aheadCount || 0);
+        if (pendingTotal > 0) {
+          pendingBadge.textContent = String(pendingTotal);
+          pendingBadge.hidden = false;
+        } else {
+          pendingBadge.hidden = true;
+        }
+
+        if (!gitState.remoteUrl) {
+          gitStatusText.textContent = "GitHub repo bağlantısı henüz yapılmadı (7/24 yayın için aşağıdan repo adresini bağla).";
+          gitSetupBox.hidden = false;
+          publishBtn.disabled = true;
+          return;
+        }
+
+        publishBtn.disabled = false;
+        remoteUrlInput.value = gitState.remoteUrl;
+        gitSetupBox.hidden = !showGitSetup;
+
+        gitStatusText.innerHTML = "";
+        const line1 = document.createElement("div");
+        if (gitState.pagesUrl) {
+          const label = document.createElement("span");
+          label.textContent = "Arkadaşlarınla paylaşacağın site: ";
+          const link = document.createElement("a");
+          link.href = gitState.pagesUrl;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = gitState.pagesUrl;
+          line1.appendChild(label);
+          line1.appendChild(link);
+        } else {
+          line1.textContent = "Bağlı repo: " + gitState.remoteUrl;
+        }
+        gitStatusText.appendChild(line1);
+
+        const line2 = document.createElement("div");
+        if (pendingTotal > 0) {
+          line2.textContent = "Yayınlanmamış değişiklik var (" + pendingTotal + "). Hazır olduğunda GitHub'a Yayınla'ya bas.";
+        } else {
+          line2.textContent = "GitHub ile senkron — tüm değişiklikler yayında.";
+        }
+        gitStatusText.appendChild(line2);
+
+        if (gitState.pagesUrl) {
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn btn-sm";
+          copyBtn.textContent = "Linki Kopyala";
+          copyBtn.addEventListener("click", async function () {
+            try {
+              await navigator.clipboard.writeText(gitState.pagesUrl);
+              copyBtn.textContent = "Kopyalandı!";
+              setTimeout(function () { copyBtn.textContent = "Linki Kopyala"; }, 1800);
+            } catch (_) {
+              showAlert("Link: " + gitState.pagesUrl, "success");
+            }
+          });
+          gitBarActions.appendChild(copyBtn);
+        }
+
+        const changeRepoBtn = document.createElement("button");
+        changeRepoBtn.type = "button";
+        changeRepoBtn.className = "btn btn-sm";
+        changeRepoBtn.textContent = showGitSetup ? "Kapat" : "Repo Ayarı";
+        changeRepoBtn.addEventListener("click", function () {
+          showGitSetup = !showGitSetup;
+          renderGitStatus();
+        });
+        gitBarActions.appendChild(changeRepoBtn);
+      }
+
+      async function refreshAll(preserveSelectValue) {
+        const [appsRes, gitRes] = await Promise.all([
+          fetch("/api/apps?t=" + Date.now(), { cache: "no-store" }),
+          fetch("/api/git/status?t=" + Date.now(), { cache: "no-store" })
+        ]);
+        if (appsRes.ok) {
+          catalog = await appsRes.json();
+          renderAppSelect(preserveSelectValue);
+          renderManagedApps();
+        }
+        if (gitRes.ok) {
+          gitState = await gitRes.json();
+          renderGitStatus();
+        }
+      }
+
+      appSelect.addEventListener("change", updateSelectedAppUI);
+      typeDebug.addEventListener("change", updateBuildTypeUI);
+      typeRelease.addEventListener("change", updateBuildTypeUI);
+
+      apkFileInput.addEventListener("change", function () {
+        setSelectedFile(apkFileInput.files[0] || null);
+      });
+
+      ["dragenter", "dragover"].forEach(function (evt) {
+        dropzone.addEventListener(evt, function (e) {
+          e.preventDefault();
+          dropzone.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(function (evt) {
+        dropzone.addEventListener(evt, function (e) {
+          e.preventDefault();
+          dropzone.classList.remove("dragover");
+        });
+      });
+
+      dropzone.addEventListener("drop", function (e) {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          setSelectedFile(files[0]);
+        }
+      });
+
+      uploadForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        hideAlert();
+
+        const isNew = appSelect.value === NEW_APP_VALUE;
+        const appName = newAppNameInput.value.trim();
+        const description = appDescriptionInput.value.trim();
+        const buildType = typeRelease.checked ? "release" : "debug";
+        const version = versionInput.value.trim();
+
+        if (isNew && !appName) {
+          showAlert("Lütfen yeni uygulama adını girin.", "error");
+          newAppNameInput.focus();
+          return;
+        }
+        if (!selectedFile) {
+          showAlert("Lütfen bir .apk dosyası seçin.", "error");
+          return;
+        }
+        if (!selectedFile.name.toLowerCase().endsWith(".apk")) {
+          showAlert("Seçilen dosya .apk uzantılı olmalıdır.", "error");
+          return;
+        }
+        if (buildType === "release" && !version) {
+          showAlert("Release seçildiğinde versiyon numarası girmelisiniz.", "error");
+          versionInput.focus();
+          return;
+        }
+
+        const meta = {
+          mode: isNew ? "new" : "existing",
+          appId: isNew ? "" : appSelect.value,
+          appName: appName,
+          description: description,
+          buildType: buildType,
+          version: buildType === "release" ? version : null,
+          originalFileName: selectedFile.name
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Ekleniyor...";
+        uploadProgressWrap.hidden = false;
+        uploadProgressBar.style.width = "0%";
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "/api/upload-apk", true);
+        xhr.setRequestHeader("X-Local-Token", LOCAL_TOKEN);
+        xhr.setRequestHeader("X-Upload-Meta", encodeURIComponent(JSON.stringify(meta)));
+        xhr.setRequestHeader("Content-Type", "application/octet-stream");
+
+        xhr.upload.onprogress = function (ev) {
+          if (ev.lengthComputable) {
+            const pct = Math.round((ev.loaded / ev.total) * 100);
+            uploadProgressBar.style.width = pct + "%";
+          }
+        };
+
+        xhr.onload = async function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "APK Ekle";
+          uploadProgressWrap.hidden = true;
+
+          let data = {};
+          try { data = JSON.parse(xhr.responseText || "{}"); } catch (_) {}
+
+          if (xhr.status >= 200 && xhr.status < 300) {
+            const addedAppId = data.app ? data.app.id : appSelect.value;
+            apkFileInput.value = "";
+            setSelectedFile(null);
+            versionInput.value = "";
+
+            let msg = "'" + (data.app ? data.app.name : "Uygulama") + "' için APK eklendi!";
+            if (data.githubSizeExceeded) {
+              msg += " (Uyarı: Dosya 100 MB'den büyük olduğu için GitHub push kabul etmeyebilir.)";
+              showAlert(msg, "warn");
+            } else {
+              msg += " Yayınlamak için sağ üstten GitHub'a Yayınla'ya bas.";
+              showAlert(msg, "success");
+            }
+            await refreshAll(addedAppId);
+          } else {
+            showAlert(data.error || "APK eklenirken bir hata oluştu.", "error");
+          }
+        };
+
+        xhr.onerror = function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "APK Ekle";
+          uploadProgressWrap.hidden = true;
+          showAlert("Yerel sunucuya bağlanılamadı.", "error");
+        };
+
+        xhr.send(selectedFile);
+      });
+
+      saveRemoteBtn.addEventListener("click", async function () {
+        hideAlert();
+        const url = remoteUrlInput.value.trim();
+        if (!url) {
+          showAlert("Lütfen GitHub repo adresini yapıştırın.", "error");
+          return;
+        }
+        saveRemoteBtn.disabled = true;
+        try {
+          const res = await fetch("/api/git/remote", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Local-Token": LOCAL_TOKEN
+            },
+            body: JSON.stringify({ remoteUrl: url })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Bağlanamadı.");
+          showGitSetup = false;
+          gitState = data.git;
+          renderGitStatus();
+          showAlert("GitHub repo bağlandı! Şimdi GitHub'a Yayınla butonuna basabilirsin.", "success");
+        } catch (err) {
+          showAlert(err.message, "error");
+        } finally {
+          saveRemoteBtn.disabled = false;
+        }
+      });
+
+      publishBtn.addEventListener("click", async function () {
+        hideAlert();
+        publishBtn.disabled = true;
+        publishBtnLabel.textContent = "Yayınlanıyor...";
+        try {
+          const res = await fetch("/api/git/publish", {
+            method: "POST",
+            headers: { "X-Local-Token": LOCAL_TOKEN }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Yayınlama başarısız.");
+          gitState = data.git;
+          renderGitStatus();
+          let msg = data.message || "GitHub'a yayınlandı!";
+          if (data.pagesUrl) {
+            msg += "\nSite adresi: " + data.pagesUrl;
+          }
+          showAlert(msg, "success");
+        } catch (err) {
+          showAlert(err.message, "error");
+        } finally {
+          publishBtnLabel.textContent = "GitHub'a Yayınla";
+          renderGitStatus();
+        }
+      });
+
+      updateBuildTypeUI();
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>

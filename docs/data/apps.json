@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-03T23:20:00+03:00",
+  "apps": [
+    {
+      "id": "valostore",
+      "name": "ValoStore",
+      "description": "",
+      "createdAt": "2026-12-03T23:20:00+03:00",
+      "releases": []
+    },
+    {
+      "id": "canakkalenext",
+      "name": "ÇanakkaleNext",
+      "description": "",
+      "createdAt": "2026-12-03T23:20:00+03:00",
+      "releases": []
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APK Yayınları</title>
+  <meta name="description" content="Güncel Android APK dosyalarını indirin." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+          </span>
+          <div>
+            <h1>APK Yayınları</h1>
+            <p class="subtitle">Güncel Android kurulum dosyaları</p>
+          </div>
+        </div>
+        <span id="lastUpdated" class="last-updated" hidden></span>
+      </div>
+    </header>
+
+    <main id="appList" class="app-list" aria-live="polite">
+      <div class="state-box">Uygulamalar yükleniyor...</div>
+    </main>
+
+    <footer class="site-footer">
+      <p>APK dosyasını indirdikten sonra telefonunuzdan açarak kurabilirsiniz.</p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
