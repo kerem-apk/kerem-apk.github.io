@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T00:28:27+03:00",
+  "updatedAt": "2026-12-07T00:02:14+03:00",
   "apps": [
     {
       "id": "valostore",
@@ -34,6 +34,24 @@
           "filePath": "apks/canakkalenext/canakkalenext-debug-20261204-0028.apk",
           "sizeBytes": 50761883,
           "uploadedAt": "2026-12-04T00:28:27+03:00"
+        }
+      ]
+    },
+    {
+      "id": "kalori-hesaplayicisi",
+      "name": "Kalori Hesaplayıcısı",
+      "description": "",
+      "createdAt": "2026-12-07T00:02:14+03:00",
+      "releases": [
+        {
+          "id": "rel_20261207000214_c31ee9",
+          "buildType": "debug",
+          "version": null,
+          "fileName": "kalori-hesaplayicisi-debug-20261207-0002.apk",
+          "originalFileName": "app-debug.apk",
+          "filePath": "apks/kalori-hesaplayicisi/kalori-hesaplayicisi-debug-20261207-0002.apk",
+          "sizeBytes": 15453921,
+          "uploadedAt": "2026-12-07T00:02:14+03:00"
         }
       ]
     }
