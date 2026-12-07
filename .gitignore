@@ -4,3 +4,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 admin/.local_temp/
+admin/push-secret.json
+admin/.pending_pushes.json

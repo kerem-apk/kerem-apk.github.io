@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>APK Yayınları</title>
   <meta name="description" content="Güncel Android APK dosyalarını indirin." />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -28,12 +32,14 @@
       </div>
     </header>
 
+    <div id="notifyToast" class="notify-toast" role="status" aria-live="polite" hidden></div>
+
     <main id="appList" class="app-list" aria-live="polite">
       <div class="state-box">Uygulamalar yükleniyor...</div>
     </main>
 
     <footer class="site-footer">
-      <p>APK dosyasını indirdikten sonra telefonunuzdan açarak kurabilirsiniz.</p>
+      <p>APK dosyasını indirdikten sonra telefonunuzdan açarak kurabilirsiniz. Yeni APK geldiğinde haber almak için uygulamanın bildirim tuşunu açabilirsiniz.</p>
     </footer>
   </div>
 

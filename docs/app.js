@@ -1,8 +1,47 @@
 (function () {
   "use strict";
 
+  const STORAGE_KEY = "apk_notify_subscribed_apps_v1";
   const appListEl = document.getElementById("appList");
   const lastUpdatedEl = document.getElementById("lastUpdated");
+  const notifyToastEl = document.getElementById("notifyToast");
+
+  let pushConfig = { workerUrl: "", vapidPublicKey: "" };
+  let subscribedApps = new Set(loadStoredApps());
+  let toastTimer = null;
+  let renderedButtons = new Map();
+
+  function loadStoredApps() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveStoredApps() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(subscribedApps)));
+    } catch (_) {}
+  }
+
+  function showToast(message, kind, autoHideMs) {
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    notifyToastEl.textContent = message;
+    notifyToastEl.className = "notify-toast" + (kind ? " is-" + kind : "");
+    notifyToastEl.hidden = false;
+
+    if (autoHideMs !== 0) {
+      toastTimer = setTimeout(function () {
+        notifyToastEl.hidden = true;
+      }, autoHideMs || 4500);
+    }
+  }
 
   function formatBytes(bytes) {
     if (typeof bytes !== "number" || bytes <= 0) return "";
@@ -36,6 +75,39 @@
     return clean.toLowerCase().startsWith("v") ? clean : "v" + clean;
   }
 
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = window.atob(base64);
+    const output = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; i++) {
+      output[i] = rawData.charCodeAt(i);
+    }
+    return output;
+  }
+
+  function arrayBuffersEqual(bufA, bufB) {
+    if (!bufA || !bufB) return false;
+    const a = new Uint8Array(bufA);
+    const b = new Uint8Array(bufB);
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+
+  function isIosNonStandalone() {
+    const ua = navigator.userAgent || "";
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isStandalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    return isIos && !isStandalone;
+  }
+
+  function isPushConfigured() {
+    return Boolean(pushConfig && pushConfig.workerUrl && pushConfig.vapidPublicKey);
+  }
+
   function createDownloadIcon(size) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("width", String(size));
@@ -62,6 +134,185 @@
     svg.appendChild(poly);
     svg.appendChild(line);
     return svg;
+  }
+
+  function createBellIcon(filled) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "15");
+    svg.setAttribute("height", "15");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", filled ? "currentColor" : "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+
+    const bell = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    bell.setAttribute("d", "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9");
+    const clapper = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    clapper.setAttribute("d", "M13.73 21a2 2 0 0 1-3.46 0");
+
+    svg.appendChild(bell);
+    svg.appendChild(clapper);
+    return svg;
+  }
+
+  function updateNotifyButtonState(btn, appId, loading) {
+    const active = subscribedApps.has(appId);
+    btn.disabled = Boolean(loading);
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+    btn.innerHTML = "";
+    btn.appendChild(createBellIcon(active));
+    const span = document.createElement("span");
+    span.textContent = loading ? "Bekleyin..." : (active ? "Bildirim Açık" : "Bildirim Aç");
+    btn.appendChild(span);
+  }
+
+  function refreshAllButtons() {
+    renderedButtons.forEach(function (btn, appId) {
+      updateNotifyButtonState(btn, appId, false);
+    });
+  }
+
+  async function ensurePushSubscription() {
+    const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+
+    const appServerKey = urlBase64ToUint8Array(pushConfig.vapidPublicKey);
+    let sub = await reg.pushManager.getSubscription();
+
+    if (sub && sub.options && sub.options.applicationServerKey) {
+      if (!arrayBuffersEqual(sub.options.applicationServerKey, appServerKey.buffer)) {
+        await sub.unsubscribe();
+        sub = null;
+      }
+    }
+
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: appServerKey
+      });
+    }
+
+    return sub;
+  }
+
+  async function syncSubscriptionWithServer() {
+    if (!isPushConfigured() || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      return;
+    }
+    try {
+      const reg = await navigator.serviceWorker.getRegistration("./");
+      if (!reg) return;
+      const sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        if (subscribedApps.size > 0) {
+          subscribedApps.clear();
+          saveStoredApps();
+          refreshAllButtons();
+        }
+        return;
+      }
+      const workerBase = pushConfig.workerUrl.replace(/\/+$/, "");
+      const res = await fetch(workerBase + "/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint: sub.endpoint })
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.apps)) {
+        subscribedApps = new Set(data.apps);
+        saveStoredApps();
+        refreshAllButtons();
+      }
+    } catch (_) {}
+  }
+
+  async function toggleAppNotification(app, btn) {
+    if (!isPushConfigured()) {
+      showToast("Bildirim sistemi henüz aktif edilmedi (yönetim panelinden Cloudflare ayarını tamamlayın).", "warn", 6000);
+      return;
+    }
+
+    if (isIosNonStandalone()) {
+      showToast("iPhone'da bildirim almak için önce Safari'de Paylaş → Ana Ekrana Ekle yapıp siteyi ana ekrandan açın.", "warn", 8000);
+      return;
+    }
+
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      showToast("Bu tarayıcı anlık bildirimleri desteklemiyor. Android Chrome veya güncel bir tarayıcı kullanın.", "warn", 6000);
+      return;
+    }
+
+    const appId = app.id;
+    const appName = app.name || "Uygulama";
+    const turningOn = !subscribedApps.has(appId);
+
+    updateNotifyButtonState(btn, appId, true);
+
+    try {
+      if (turningOn) {
+        let perm = Notification.permission;
+        if (perm === "default") {
+          perm = await Notification.requestPermission();
+        }
+        if (perm !== "granted") {
+          showToast(
+            "Bildirim izni verilmedi. Tarayıcı adres çubuğundaki kilit/ayar simgesinden bildirim iznini açabilirsiniz.",
+            "warn",
+            7000
+          );
+          updateNotifyButtonState(btn, appId, false);
+          return;
+        }
+      }
+
+      const nextSet = new Set(subscribedApps);
+      if (turningOn) {
+        nextSet.add(appId);
+      } else {
+        nextSet.delete(appId);
+      }
+
+      const sub = await ensurePushSubscription();
+      const workerBase = pushConfig.workerUrl.replace(/\/+$/, "");
+      const res = await fetch(workerBase + "/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subscription: sub.toJSON(),
+          apps: Array.from(nextSet)
+        })
+      });
+
+      const data = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        throw new Error(data.error || "Bildirim ayarı kaydedilemedi (HTTP " + res.status + ").");
+      }
+
+      subscribedApps = new Set(Array.isArray(data.apps) ? data.apps : Array.from(nextSet));
+      saveStoredApps();
+
+      if (subscribedApps.size === 0) {
+        try {
+          await sub.unsubscribe();
+        } catch (_) {}
+      }
+
+      updateNotifyButtonState(btn, appId, false);
+      if (turningOn) {
+        showToast(appName + " bildirimleri açıldı! Yeni APK yüklendiğinde haber alacaksınız.", "success", 4500);
+      } else {
+        showToast(appName + " bildirimleri kapatıldı.", "", 3500);
+      }
+    } catch (err) {
+      updateNotifyButtonState(btn, appId, false);
+      showToast("Bildirim ayarlanamadı: " + (err && err.message ? err.message : "Bağlantı hatası"), "warn", 6500);
+    }
   }
 
   function createReleaseBadges(release) {
@@ -105,15 +356,31 @@
     const header = document.createElement("div");
     header.className = "app-header";
 
+    const titleGroup = document.createElement("div");
+    titleGroup.className = "app-title-group";
+
     const title = document.createElement("h2");
     title.className = "app-title";
     title.textContent = app.name || "İsimsiz Uygulama";
-    header.appendChild(title);
+    titleGroup.appendChild(title);
 
     const releases = Array.isArray(app.releases) ? app.releases : [];
     if (releases.length > 0) {
-      header.appendChild(createReleaseBadges(releases[0]));
+      titleGroup.appendChild(createReleaseBadges(releases[0]));
     }
+    header.appendChild(titleGroup);
+
+    const notifyBtn = document.createElement("button");
+    notifyBtn.type = "button";
+    notifyBtn.className = "notify-btn";
+    notifyBtn.title = (app.name || "Bu uygulama") + " için yeni APK bildirimlerini aç/kapat";
+    updateNotifyButtonState(notifyBtn, app.id, false);
+    notifyBtn.addEventListener("click", function () {
+      toggleAppNotification(app, notifyBtn);
+    });
+    renderedButtons.set(app.id, notifyBtn);
+    header.appendChild(notifyBtn);
+
     card.appendChild(header);
 
     if (app.description && app.description.trim()) {
@@ -220,11 +487,27 @@
     return card;
   }
 
+  async function loadPushConfig() {
+    try {
+      const res = await fetch("./data/push-config.json?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const cfg = await res.json();
+      if (cfg && typeof cfg === "object") {
+        pushConfig = {
+          workerUrl: String(cfg.workerUrl || "").trim(),
+          vapidPublicKey: String(cfg.vapidPublicKey || "").trim()
+        };
+      }
+    } catch (_) {}
+  }
+
   async function loadApps() {
     try {
-      const res = await fetch("./data/apps.json?t=" + Date.now(), {
-        cache: "no-store"
-      });
+      const results = await Promise.all([
+        fetch("./data/apps.json?t=" + Date.now(), { cache: "no-store" }),
+        loadPushConfig()
+      ]);
+      const res = results[0];
       if (!res.ok) {
         throw new Error("HTTP " + res.status);
       }
@@ -239,6 +522,7 @@
         }
       }
 
+      renderedButtons = new Map();
       appListEl.innerHTML = "";
 
       if (apps.length === 0) {
@@ -252,6 +536,8 @@
       apps.forEach(function (app) {
         appListEl.appendChild(renderAppCard(app));
       });
+
+      syncSubscriptionWithServer();
     } catch (err) {
       appListEl.innerHTML = "";
       const box = document.createElement("div");

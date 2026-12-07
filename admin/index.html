@@ -524,6 +524,88 @@
       color: var(--text-muted);
       margin-top: 10px;
     }
+
+    .push-setup-box {
+      width: 100%;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .push-step-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .copy-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .copy-row-label {
+      width: 160px;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-muted);
+    }
+
+    .copy-row input {
+      flex: 1 1 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      padding: 7px 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text);
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .sub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--release-bg);
+      color: var(--release-text);
+      border: 1px solid var(--release-border);
+      vertical-align: middle;
+    }
+
+    .pending-push-note {
+      font-size: 0.82rem;
+      color: var(--warn-text);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -559,6 +641,58 @@
           <li>Sağ üstten <strong>GitHub'a Yayınla</strong> butonuna bas.</li>
           <li>GitHub repo sayfasında <strong>Settings &rarr; Pages &rarr; Branch: main / Folder: /docs</strong> seçip kaydet.</li>
         </ol>
+      </div>
+    </section>
+
+    <section class="card git-bar" id="pushCard">
+      <div class="git-info" id="pushStatusText">Bildirim servisi kontrol ediliyor...</div>
+      <div id="pushBarActions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      <div id="pushAutoRow" style="width:100%;" hidden>
+        <label class="checkbox-row">
+          <input id="autoNotifyCheck" type="checkbox" checked />
+          <span>GitHub'a yayınlayınca yeni eklenen APK'lar için abonelerine otomatik bildirim gönder</span>
+        </label>
+      </div>
+      <div id="pushSetupBox" class="push-setup-box" hidden>
+        <div class="push-step-actions">
+          <button id="generateKeysBtn" class="btn btn-primary btn-sm" type="button">1. Anahtarları Otomatik Oluştur</button>
+          <button id="copyWorkerCodeBtn" class="btn btn-sm" type="button">2. Worker Kodunu Kopyala</button>
+        </div>
+
+        <div class="copy-grid">
+          <div class="copy-row">
+            <span class="copy-row-label">ALLOWED_ORIGIN</span>
+            <input id="cfAllowedOrigin" type="text" readonly placeholder="https://kerem-apk.github.io" />
+            <button class="btn btn-sm" type="button" data-copy-target="cfAllowedOrigin">Kopyala</button>
+          </div>
+          <div class="copy-row">
+            <span class="copy-row-label">VAPID_PUBLIC_KEY</span>
+            <input id="cfVapidPublic" type="text" readonly placeholder="Önce 'Anahtarları Otomatik Oluştur' butonuna bas" />
+            <button class="btn btn-sm" type="button" data-copy-target="cfVapidPublic">Kopyala</button>
+          </div>
+          <div class="copy-row">
+            <span class="copy-row-label">VAPID_PRIVATE_JWK</span>
+            <input id="cfVapidPrivate" type="text" readonly placeholder="Cloudflare'da Secret olarak ekle" />
+            <button class="btn btn-sm" type="button" data-copy-target="cfVapidPrivate">Kopyala</button>
+          </div>
+          <div class="copy-row">
+            <span class="copy-row-label">ADMIN_SECRET</span>
+            <input id="cfAdminSecret" type="text" readonly placeholder="Cloudflare'da Secret olarak ekle" />
+            <button class="btn btn-sm" type="button" data-copy-target="cfAdminSecret">Kopyala</button>
+          </div>
+        </div>
+
+        <ol class="git-steps" style="margin-top:0;">
+          <li><strong>Cloudflare Dashboard</strong> &rarr; <strong>Workers &amp; Pages &rarr; Create &rarr; Create Worker</strong> (ör. <code>kerem-apk-push</code>) &rarr; <strong>Deploy</strong> &rarr; <strong>Edit code</strong> içine kopyaladığın Worker kodunu yapıştırıp tekrar <strong>Deploy</strong> de.</li>
+          <li>Worker &rarr; <strong>Settings &rarr; Bindings &rarr; Add &rarr; KV Namespace</strong>: Variable name <code>SUBSCRIPTIONS</code> yazıp yeni KV oluştur ve bağla.</li>
+          <li>Worker &rarr; <strong>Settings &rarr; Variables and Secrets</strong> kısmına yukarıdaki 4 değeri ekle (<code>VAPID_PRIVATE_JWK</code> ve <code>ADMIN_SECRET</code> için <strong>Secret</strong> seç) &rarr; <strong>Deploy</strong>.</li>
+          <li>Worker adresini aşağıya yapıştırıp <strong>Kaydet ve Test Et</strong> de, sonra sağ üstten <strong>GitHub'a Yayınla</strong>'ya bas.</li>
+        </ol>
+
+        <div class="git-setup-row" style="margin-top:0;">
+          <input id="workerUrlInput" type="url" placeholder="https://kerem-apk-push.kullanici.workers.dev" />
+          <button id="savePushBtn" class="btn btn-primary" type="button">Kaydet ve Test Et</button>
+        </div>
       </div>
     </section>
 
@@ -638,8 +772,11 @@
 
       let catalog = { apps: [] };
       let gitState = null;
+      let pushConfig = null;
+      let pushStats = { configured: false, totalSubscribers: 0, perApp: {} };
       let selectedFile = null;
       let showGitSetup = false;
+      let showPushSetup = false;
 
       const globalAlert = document.getElementById("globalAlert");
       const publishBtn = document.getElementById("publishBtn");
@@ -650,6 +787,20 @@
       const gitSetupBox = document.getElementById("gitSetupBox");
       const remoteUrlInput = document.getElementById("remoteUrlInput");
       const saveRemoteBtn = document.getElementById("saveRemoteBtn");
+
+      const pushStatusText = document.getElementById("pushStatusText");
+      const pushBarActions = document.getElementById("pushBarActions");
+      const pushAutoRow = document.getElementById("pushAutoRow");
+      const autoNotifyCheck = document.getElementById("autoNotifyCheck");
+      const pushSetupBox = document.getElementById("pushSetupBox");
+      const generateKeysBtn = document.getElementById("generateKeysBtn");
+      const copyWorkerCodeBtn = document.getElementById("copyWorkerCodeBtn");
+      const cfAllowedOrigin = document.getElementById("cfAllowedOrigin");
+      const cfVapidPublic = document.getElementById("cfVapidPublic");
+      const cfVapidPrivate = document.getElementById("cfVapidPrivate");
+      const cfAdminSecret = document.getElementById("cfAdminSecret");
+      const workerUrlInput = document.getElementById("workerUrlInput");
+      const savePushBtn = document.getElementById("savePushBtn");
 
       const uploadForm = document.getElementById("uploadForm");
       const appSelect = document.getElementById("appSelect");
@@ -797,6 +948,13 @@
           const info = document.createElement("div");
           const h3 = document.createElement("h3");
           h3.textContent = app.name;
+          if (pushConfig && pushConfig.configured) {
+            const subCount = (pushStats && pushStats.perApp && pushStats.perApp[app.id]) || 0;
+            const subPill = document.createElement("span");
+            subPill.className = "sub-pill";
+            subPill.textContent = subCount + " abone";
+            h3.appendChild(subPill);
+          }
           info.appendChild(h3);
 
           const desc = document.createElement("p");
@@ -806,6 +964,17 @@
 
           const actions = document.createElement("div");
           actions.className = "app-actions";
+
+          if (pushConfig && pushConfig.configured) {
+            const notifyBtn = document.createElement("button");
+            notifyBtn.type = "button";
+            notifyBtn.className = "btn btn-sm";
+            notifyBtn.textContent = "Bildirim Gönder";
+            notifyBtn.addEventListener("click", function () {
+              sendManualPush(app, notifyBtn);
+            });
+            actions.appendChild(notifyBtn);
+          }
 
           const editBtn = document.createElement("button");
           editBtn.type = "button";
@@ -1087,11 +1256,148 @@
         gitBarActions.appendChild(changeRepoBtn);
       }
 
+      function bytesToBase64Url(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      async function copyTextWithFeedback(text, btn) {
+        if (!text) return;
+        const prev = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "Kopyalandı!";
+          setTimeout(function () { btn.textContent = prev; }, 1600);
+        } catch (_) {
+          showAlert("Kopyalama desteklenmedi, metni elle seçip kopyalayabilirsin.", "warn");
+        }
+      }
+
+      function renderPushStatus() {
+        pushBarActions.innerHTML = "";
+        if (!pushConfig) return;
+
+        cfAllowedOrigin.value = pushConfig.allowedOrigin || "https://kerem-apk.github.io";
+        cfVapidPublic.value = pushConfig.vapidPublicKey || "";
+        cfVapidPrivate.value = pushConfig.vapidPrivateJwk || "";
+        cfAdminSecret.value = pushConfig.adminSecret || "";
+        workerUrlInput.value = pushConfig.workerUrl || "";
+
+        pushSetupBox.hidden = !showPushSetup;
+        pushAutoRow.hidden = !pushConfig.configured;
+
+        pushStatusText.innerHTML = "";
+        const line1 = document.createElement("div");
+        if (pushConfig.configured) {
+          const total = pushStats && typeof pushStats.totalSubscribers === "number" ? pushStats.totalSubscribers : 0;
+          line1.textContent = "Anlık Bildirimler (Cloudflare): Aktif • " + total + " cihaz abonesi";
+        } else {
+          line1.textContent = "Anlık Bildirimler (Cloudflare): Henüz kurulmadı (ücretsiz, tek seferlik kurulum).";
+        }
+        pushStatusText.appendChild(line1);
+
+        if (pushConfig.configured && Array.isArray(pushConfig.pending) && pushConfig.pending.length > 0) {
+          const names = pushConfig.pending.map(function (p) { return p.appName; }).join(", ");
+          const line2 = document.createElement("div");
+          line2.className = "pending-push-note";
+          line2.textContent = "Bildirim sırasındaki yeni APK: " + names + " (GitHub'a Yayınla deyince otomatik gönderilir)";
+          pushStatusText.appendChild(line2);
+        }
+
+        if (pushConfig.configured) {
+          const testBtn = document.createElement("button");
+          testBtn.type = "button";
+          testBtn.className = "btn btn-sm";
+          testBtn.textContent = "Bağlantıyı Test Et";
+          testBtn.addEventListener("click", async function () {
+            hideAlert();
+            testBtn.disabled = true;
+            testBtn.textContent = "Test ediliyor...";
+            try {
+              const res = await fetch("/api/push/test", {
+                method: "POST",
+                headers: { "X-Local-Token": LOCAL_TOKEN }
+              });
+              const data = await res.json();
+              if (!res.ok) throw new Error(data.error || "Test başarısız.");
+              if (data.stats) pushStats = data.stats;
+              renderPushStatus();
+              renderManagedApps();
+              showAlert(data.message, "success");
+            } catch (err) {
+              showAlert(err.message, "error");
+            } finally {
+              testBtn.disabled = false;
+              testBtn.textContent = "Bağlantıyı Test Et";
+            }
+          });
+          pushBarActions.appendChild(testBtn);
+        }
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = pushConfig.configured ? "btn btn-sm" : "btn btn-primary btn-sm";
+        toggleBtn.textContent = showPushSetup ? "Kapat" : (pushConfig.configured ? "Bildirim Ayarları" : "Bildirim Kurulumunu Aç");
+        toggleBtn.addEventListener("click", function () {
+          showPushSetup = !showPushSetup;
+          renderPushStatus();
+        });
+        pushBarActions.appendChild(toggleBtn);
+      }
+
+      async function sendManualPush(app, btn) {
+        hideAlert();
+        const subCount = (pushStats && pushStats.perApp && pushStats.perApp[app.id]) || 0;
+        const promptText = subCount > 0
+          ? "'" + app.name + "' bildirimini açan " + subCount + " cihaza şimdi yeni APK bildirimi gönderilsin mi?"
+          : "'" + app.name + "' için şu an abone görünmüyor (veya henüz yenilenmedi). Yine de bildirim göndermeyi denemek ister misin?";
+        if (!window.confirm(promptText)) return;
+
+        const prev = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Gönderiliyor...";
+        try {
+          const res = await fetch("/api/push/send", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Local-Token": LOCAL_TOKEN
+            },
+            body: JSON.stringify({ appId: app.id })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Bildirim gönderilemedi.");
+          showAlert(data.message || "Bildirim gönderildi!", "success");
+          await refreshAll(appSelect.value);
+        } catch (err) {
+          showAlert(err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = prev;
+        }
+      }
+
       async function refreshAll(preserveSelectValue) {
-        const [appsRes, gitRes] = await Promise.all([
+        const [appsRes, gitRes, pushCfgRes] = await Promise.all([
           fetch("/api/apps?t=" + Date.now(), { cache: "no-store" }),
-          fetch("/api/git/status?t=" + Date.now(), { cache: "no-store" })
+          fetch("/api/git/status?t=" + Date.now(), { cache: "no-store" }),
+          fetch("/api/push/config?t=" + Date.now(), { cache: "no-store" })
         ]);
+        if (pushCfgRes.ok) {
+          pushConfig = await pushCfgRes.json();
+          if (pushConfig.configured) {
+            try {
+              const stRes = await fetch("/api/push/stats?t=" + Date.now(), { cache: "no-store" });
+              if (stRes.ok) pushStats = await stRes.json();
+            } catch (_) {}
+          } else {
+            pushStats = { configured: false, totalSubscribers: 0, perApp: {} };
+          }
+          renderPushStatus();
+        }
         if (appsRes.ok) {
           catalog = await appsRes.json();
           renderAppSelect(preserveSelectValue);
@@ -1257,6 +1563,146 @@
         }
       });
 
+      document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const targetId = btn.getAttribute("data-copy-target");
+          const input = document.getElementById(targetId);
+          if (input) copyTextWithFeedback(input.value, btn);
+        });
+      });
+
+      generateKeysBtn.addEventListener("click", async function () {
+        hideAlert();
+        if (pushConfig && pushConfig.vapidPublicKey) {
+          if (!window.confirm("Yeni anahtar oluşturursan mevcut bildirim abonelikleri sıfırlanır. Devam etmek istiyor musun?")) {
+            return;
+          }
+        }
+        if (!window.crypto || !window.crypto.subtle) {
+          showAlert("Tarayıcı Web Crypto API desteklemiyor. Lütfen http://127.0.0.1 üzerinden açın.", "error");
+          return;
+        }
+        generateKeysBtn.disabled = true;
+        try {
+          const keyPair = await window.crypto.subtle.generateKey(
+            { name: "ECDSA", namedCurve: "P-256" },
+            true,
+            ["sign", "verify"]
+          );
+          const rawPub = new Uint8Array(await window.crypto.subtle.exportKey("raw", keyPair.publicKey));
+          const fullJwk = await window.crypto.subtle.exportKey("jwk", keyPair.privateKey);
+          const vapidPublicKey = bytesToBase64Url(rawPub);
+          const vapidPrivateJwk = JSON.stringify({
+            kty: fullJwk.kty,
+            crv: fullJwk.crv,
+            x: fullJwk.x,
+            y: fullJwk.y,
+            d: fullJwk.d
+          });
+          const secretBytes = new Uint8Array(32);
+          window.crypto.getRandomValues(secretBytes);
+          const adminSecret = Array.from(secretBytes).map(function (b) {
+            return b.toString(16).padStart(2, "0");
+          }).join("");
+
+          const res = await fetch("/api/push/config", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Local-Token": LOCAL_TOKEN
+            },
+            body: JSON.stringify({
+              workerUrl: workerUrlInput.value.trim(),
+              vapidPublicKey: vapidPublicKey,
+              vapidPrivateJwk: vapidPrivateJwk,
+              adminSecret: adminSecret
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Anahtarlar kaydedilemedi.");
+          pushConfig = data.config;
+          gitState = data.git;
+          renderPushStatus();
+          renderGitStatus();
+          showAlert("VAPID anahtarları ve gizli Admin Secret oluşturuldu! Şimdi bunları Cloudflare Worker'a yapıştırabilirsin.", "success");
+        } catch (err) {
+          showAlert("Anahtar üretilemedi: " + err.message, "error");
+        } finally {
+          generateKeysBtn.disabled = false;
+        }
+      });
+
+      copyWorkerCodeBtn.addEventListener("click", async function () {
+        hideAlert();
+        try {
+          const res = await fetch("/api/push/worker-source?t=" + Date.now(), { cache: "no-store" });
+          const data = await res.json();
+          if (!res.ok || !data.code) throw new Error(data.error || "Worker kodu okunamadı.");
+          await copyTextWithFeedback(data.code, copyWorkerCodeBtn);
+        } catch (err) {
+          showAlert(err.message, "error");
+        }
+      });
+
+      savePushBtn.addEventListener("click", async function () {
+        hideAlert();
+        const url = workerUrlInput.value.trim();
+        if (!url) {
+          showAlert("Lütfen Cloudflare Worker adresini yapıştırın.", "error");
+          workerUrlInput.focus();
+          return;
+        }
+        if (!cfVapidPublic.value.trim() || !cfVapidPrivate.value.trim() || !cfAdminSecret.value.trim()) {
+          showAlert("Önce '1. Anahtarları Otomatik Oluştur' butonuna basıp anahtarları Cloudflare'a ekleyin.", "error");
+          return;
+        }
+
+        savePushBtn.disabled = true;
+        savePushBtn.textContent = "Kaydediliyor...";
+        try {
+          const saveRes = await fetch("/api/push/config", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Local-Token": LOCAL_TOKEN
+            },
+            body: JSON.stringify({
+              workerUrl: url,
+              vapidPublicKey: cfVapidPublic.value.trim(),
+              vapidPrivateJwk: cfVapidPrivate.value.trim(),
+              adminSecret: cfAdminSecret.value.trim()
+            })
+          });
+          const saveData = await saveRes.json();
+          if (!saveRes.ok) throw new Error(saveData.error || "Kaydedilemedi.");
+          pushConfig = saveData.config;
+          gitState = saveData.git;
+
+          savePushBtn.textContent = "Test ediliyor...";
+          const testRes = await fetch("/api/push/test", {
+            method: "POST",
+            headers: { "X-Local-Token": LOCAL_TOKEN }
+          });
+          const testData = await testRes.json();
+          if (!testRes.ok) {
+            renderPushStatus();
+            renderGitStatus();
+            throw new Error("Ayarlar kaydedildi ancak Worker testi başarısız: " + (testData.error || "Hata"));
+          }
+          if (testData.stats) pushStats = testData.stats;
+          showPushSetup = false;
+          renderPushStatus();
+          renderGitStatus();
+          renderManagedApps();
+          showAlert(testData.message + " Sitenin güncellenmesi için sağ üstten GitHub'a Yayınla'ya bas!", "success");
+        } catch (err) {
+          showAlert(err.message, "error");
+        } finally {
+          savePushBtn.disabled = false;
+          savePushBtn.textContent = "Kaydet ve Test Et";
+        }
+      });
+
       publishBtn.addEventListener("click", async function () {
         hideAlert();
         publishBtn.disabled = true;
@@ -1270,11 +1716,48 @@
           if (!res.ok) throw new Error(data.error || "Yayınlama başarısız.");
           gitState = data.git;
           renderGitStatus();
+
           let msg = data.message || "GitHub'a yayınlandı!";
           if (data.pagesUrl) {
             msg += "\nSite adresi: " + data.pagesUrl;
           }
-          showAlert(msg, "success");
+
+          const shouldAutoSend = Boolean(
+            data.pushConfigured &&
+            Array.isArray(data.pendingPushes) &&
+            data.pendingPushes.length > 0 &&
+            autoNotifyCheck &&
+            autoNotifyCheck.checked
+          );
+
+          if (shouldAutoSend) {
+            publishBtnLabel.textContent = "Bildirim gönderiliyor...";
+            showAlert(msg + "\nSite güncellenmesi bekleniyor ve yeni APK bildirimi gönderiliyor...", "success");
+            try {
+              const sendRes = await fetch("/api/push/send", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Local-Token": LOCAL_TOKEN
+                },
+                body: JSON.stringify({ sendPending: true, waitForLive: true })
+              });
+              const sendData = await sendRes.json();
+              if (sendRes.ok) {
+                msg += "\n" + (sendData.message || "Bildirim gönderildi!");
+                showAlert(msg, "success");
+              } else {
+                msg += "\nBildirim uyarısı: " + (sendData.error || sendData.message || "Gönderilemedi");
+                showAlert(msg, "warn");
+              }
+            } catch (pushErr) {
+              msg += "\nBildirim gönderilemedi: " + pushErr.message;
+              showAlert(msg, "warn");
+            }
+            await refreshAll(appSelect.value);
+          } else {
+            showAlert(msg, "success");
+          }
         } catch (err) {
           showAlert(err.message, "error");
         } finally {
