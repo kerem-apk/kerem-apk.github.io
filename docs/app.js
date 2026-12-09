@@ -349,6 +349,46 @@
     return "./" + clean.split("/").map(encodeURIComponent).join("/");
   }
 
+  function createReleaseNotesBlock(notesText, compact) {
+    if (!notesText || !String(notesText).trim()) return null;
+    const lines = String(notesText)
+      .split(/\r?\n/)
+      .map(function (ln) { return ln.trim(); })
+      .filter(Boolean);
+    if (!lines.length) return null;
+
+    const wrap = document.createElement("div");
+    wrap.className = compact ? "history-notes" : "release-notes";
+
+    if (!compact) {
+      const heading = document.createElement("div");
+      heading.className = "release-notes-title";
+      heading.textContent = "Sürüm Notları";
+      wrap.appendChild(heading);
+    }
+
+    const bulletPattern = /^[-*•]\s+/;
+    const hasBullets = lines.some(function (ln) { return bulletPattern.test(ln); });
+
+    if (lines.length > 1 || hasBullets) {
+      const ul = document.createElement("ul");
+      ul.className = "release-notes-list";
+      lines.forEach(function (ln) {
+        const li = document.createElement("li");
+        li.textContent = ln.replace(bulletPattern, "");
+        ul.appendChild(li);
+      });
+      wrap.appendChild(ul);
+    } else {
+      const p = document.createElement("p");
+      p.className = "release-notes-text";
+      p.textContent = lines[0];
+      wrap.appendChild(p);
+    }
+
+    return wrap;
+  }
+
   function renderAppCard(app) {
     const card = document.createElement("article");
     card.className = "app-card";
@@ -436,6 +476,11 @@
     latestBox.appendChild(dlBtn);
     card.appendChild(latestBox);
 
+    const latestNotesEl = createReleaseNotesBlock(latest.notes, false);
+    if (latestNotesEl) {
+      card.appendChild(latestNotesEl);
+    }
+
     if (releases.length > 1) {
       const older = releases.slice(1);
       const details = document.createElement("details");
@@ -452,6 +497,9 @@
       older.forEach(function (rel) {
         const item = document.createElement("li");
         item.className = "history-item";
+
+        const topRow = document.createElement("div");
+        topRow.className = "history-item-top";
 
         const info = document.createElement("div");
         info.className = "history-item-info";
@@ -475,8 +523,15 @@
         linkText.textContent = "İndir";
         link.appendChild(linkText);
 
-        item.appendChild(info);
-        item.appendChild(link);
+        topRow.appendChild(info);
+        topRow.appendChild(link);
+        item.appendChild(topRow);
+
+        const histNotesEl = createReleaseNotesBlock(rel.notes, true);
+        if (histNotesEl) {
+          item.appendChild(histNotesEl);
+        }
+
         list.appendChild(item);
       });
 

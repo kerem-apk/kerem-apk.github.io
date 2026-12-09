@@ -329,6 +329,40 @@ body {
   transform: scale(0.98);
 }
 
+.release-notes {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.release-notes-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.release-notes-text {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+.release-notes-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .empty-release {
   margin-top: 16px;
   padding: 14px 16px;
@@ -382,14 +416,31 @@ body {
 
 .history-item {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface-subtle);
+}
+
+.history-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   flex-wrap: wrap;
+}
+
+.history-notes {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.history-notes .release-notes-text,
+.history-notes .release-notes-list {
+  font-size: 0.83rem;
+  color: var(--text-muted);
 }
 
 .history-item-info {

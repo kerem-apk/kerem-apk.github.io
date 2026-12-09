@@ -495,7 +495,41 @@
       word-break: break-all;
     }
 
-    .edit-desc-box {
+    .release-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .release-row-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .release-notes-preview {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .release-notes-preview-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .edit-desc-box,
+    .edit-notes-box {
       margin-top: 10px;
       display: flex;
       flex-direction: column;
@@ -743,6 +777,11 @@
           <input id="versionInput" type="text" placeholder="Örn: 1.0.0" autocomplete="off" />
         </div>
 
+        <div class="field">
+          <label class="field-label" for="releaseNotesInput">Sürüm Notları <span style="font-weight:400;color:var(--text-muted);">(isteğe bağlı)</span></label>
+          <textarea id="releaseNotesInput" placeholder="Bu sürümde neler değişti? Her satıra bir madde yazabilirsin.&#10;Örn:&#10;- Yeni arayüz eklendi&#10;- Bildirim hatası giderildi"></textarea>
+        </div>
+
         <div id="uploadProgressWrap" class="progress-wrap" hidden>
           <div id="uploadProgressBar" class="progress-bar"></div>
         </div>
@@ -816,6 +855,7 @@
       const typeRelease = document.getElementById("typeRelease");
       const versionField = document.getElementById("versionField");
       const versionInput = document.getElementById("versionInput");
+      const releaseNotesInput = document.getElementById("releaseNotesInput");
       const submitBtn = document.getElementById("submitBtn");
       const uploadProgressWrap = document.getElementById("uploadProgressWrap");
       const uploadProgressBar = document.getElementById("uploadProgressBar");
@@ -1012,6 +1052,9 @@
               const li = document.createElement("li");
               li.className = "release-row";
 
+              const rowMain = document.createElement("div");
+              rowMain.className = "release-row-main";
+
               const left = document.createElement("div");
               const badges = document.createElement("div");
               badges.className = "badges";
@@ -1051,6 +1094,14 @@
               const right = document.createElement("div");
               right.className = "app-actions";
 
+              const editNotesBtn = document.createElement("button");
+              editNotesBtn.type = "button";
+              editNotesBtn.className = "btn btn-sm";
+              editNotesBtn.textContent = (rel.notes && rel.notes.trim()) ? "Notu Düzenle" : "Not Ekle";
+              editNotesBtn.addEventListener("click", function () {
+                openReleaseNotesEditor(li, app, rel);
+              });
+
               const dlLink = document.createElement("a");
               dlLink.className = "btn btn-sm";
               dlLink.href = "/site/" + String(rel.filePath || "").split("/").map(encodeURIComponent).join("/");
@@ -1065,11 +1116,27 @@
                 deleteRelease(app, rel);
               });
 
+              right.appendChild(editNotesBtn);
               right.appendChild(dlLink);
               right.appendChild(delRelBtn);
 
-              li.appendChild(left);
-              li.appendChild(right);
+              rowMain.appendChild(left);
+              rowMain.appendChild(right);
+              li.appendChild(rowMain);
+
+              if (rel.notes && rel.notes.trim()) {
+                const notesBox = document.createElement("div");
+                notesBox.className = "release-notes-preview";
+                const notesLbl = document.createElement("div");
+                notesLbl.className = "release-notes-preview-label";
+                notesLbl.textContent = "Sürüm Notları";
+                const notesText = document.createElement("div");
+                notesText.textContent = rel.notes.trim();
+                notesBox.appendChild(notesLbl);
+                notesBox.appendChild(notesText);
+                li.appendChild(notesBox);
+              }
+
               ul.appendChild(li);
             });
 
@@ -1133,6 +1200,65 @@
         wrap.appendChild(ta);
         wrap.appendChild(row);
         containerEl.insertBefore(wrap, containerEl.children[1] || null);
+        ta.focus();
+      }
+
+      function openReleaseNotesEditor(rowEl, app, rel) {
+        if (rowEl.querySelector(".edit-notes-box")) return;
+
+        const wrap = document.createElement("div");
+        wrap.className = "edit-notes-box";
+
+        const ta = document.createElement("textarea");
+        ta.value = rel.notes || "";
+        ta.placeholder = "Bu sürümde neler değişti? (Her satıra bir madde yazabilirsin)";
+
+        const actionsRow = document.createElement("div");
+        actionsRow.className = "edit-desc-actions";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "btn btn-primary btn-sm";
+        saveBtn.textContent = "Kaydet";
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "btn btn-sm";
+        cancelBtn.textContent = "İptal";
+
+        cancelBtn.addEventListener("click", function () {
+          wrap.remove();
+        });
+
+        saveBtn.addEventListener("click", async function () {
+          saveBtn.disabled = true;
+          try {
+            const res = await fetch(
+              "/api/apps/" + encodeURIComponent(app.id) + "/releases/" + encodeURIComponent(rel.id),
+              {
+                method: "PUT",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Local-Token": LOCAL_TOKEN
+                },
+                body: JSON.stringify({ notes: ta.value.trim() })
+              }
+            );
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Sürüm notu kaydedilemedi.");
+            showAlert("'" + app.name + "' sürüm notu güncellendi. Yayınlamak için GitHub'a Yayınla'ya basabilirsin.", "success");
+            await refreshAll(appSelect.value);
+          } catch (err) {
+            showAlert(err.message, "error");
+            saveBtn.disabled = false;
+          }
+        });
+
+        actionsRow.appendChild(saveBtn);
+        actionsRow.appendChild(cancelBtn);
+        wrap.appendChild(ta);
+        wrap.appendChild(actionsRow);
+        rowEl.appendChild(wrap);
         ta.focus();
       }
 
@@ -1447,6 +1573,7 @@
         const description = appDescriptionInput.value.trim();
         const buildType = typeRelease.checked ? "release" : "debug";
         const version = versionInput.value.trim();
+        const notes = releaseNotesInput.value.trim();
 
         if (isNew && !appName) {
           showAlert("Lütfen yeni uygulama adını girin.", "error");
@@ -1474,6 +1601,7 @@
           description: description,
           buildType: buildType,
           version: buildType === "release" ? version : null,
+          notes: notes,
           originalFileName: selectedFile.name
         };
 
@@ -1508,6 +1636,7 @@
             apkFileInput.value = "";
             setSelectedFile(null);
             versionInput.value = "";
+            releaseNotesInput.value = "";
 
             let msg = "'" + (data.app ? data.app.name : "Uygulama") + "' için APK eklendi!";
             if (data.githubSizeExceeded) {

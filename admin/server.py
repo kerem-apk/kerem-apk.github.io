@@ -687,6 +687,11 @@ class AdminHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path
 
+        rel_match = re.match(r"^/api/apps/([A-Za-z0-9_-]+)/releases/([A-Za-z0-9_-]+)$", path)
+        if rel_match:
+            self._handle_update_release(rel_match.group(1), rel_match.group(2))
+            return
+
         match = re.match(r"^/api/apps/([A-Za-z0-9_-]+)$", path)
         if match:
             self._handle_update_app(match.group(1))
@@ -754,6 +759,7 @@ class AdminHandler(BaseHTTPRequestHandler):
             return
 
         description = str(meta.get("description") or "").strip()
+        notes = str(meta.get("notes") or "").strip()
 
         # Stream APK directly to a temporary file before modifying catalog.
         APKS_DIR.mkdir(parents=True, exist_ok=True)
@@ -816,6 +822,7 @@ class AdminHandler(BaseHTTPRequestHandler):
                     "id": f"rel_{dt.datetime.now().strftime('%Y%m%d%H%M%S')}_{secrets.token_hex(3)}",
                     "buildType": build_type,
                     "version": version if build_type == "release" else None,
+                    "notes": notes,
                     "fileName": dest_path.name,
                     "originalFileName": os.path.basename(original_name),
                     "filePath": rel_path,
@@ -870,6 +877,31 @@ class AdminHandler(BaseHTTPRequestHandler):
 
             save_catalog(catalog)
         self._send_json({"ok": True, "app": target})
+
+    def _handle_update_release(self, app_id: str, release_id: str) -> None:
+        try:
+            body = self._read_json_body()
+        except Exception:
+            self._send_json({"error": "Geçersiz veri."}, HTTPStatus.BAD_REQUEST)
+            return
+
+        with DATA_LOCK:
+            catalog = load_catalog()
+            target = next((a for a in catalog["apps"] if a["id"] == app_id), None)
+            if target is None:
+                self._send_json({"error": "Uygulama bulunamadı."}, HTTPStatus.NOT_FOUND)
+                return
+
+            rel = next((r for r in target.get("releases", []) if r.get("id") == release_id), None)
+            if rel is None:
+                self._send_json({"error": "APK kaydı bulunamadı."}, HTTPStatus.NOT_FOUND)
+                return
+
+            if "notes" in body:
+                rel["notes"] = str(body["notes"] or "").strip()
+
+            save_catalog(catalog)
+        self._send_json({"ok": True, "release": rel})
 
     def _handle_delete_release(self, app_id: str, release_id: str) -> None:
         file_to_delete: Path | None = None
