@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T14:32:08+03:00",
+  "updatedAt": "2026-12-09T03:28:44+03:00",
   "apps": [
     {
       "id": "valostore",
@@ -25,6 +25,17 @@
       "description": "ÇanakkaleNext, Çanakkale şehir içi otobüs hatlarını ve araçlarını harita üzerinden canlı takip etmeyi sağlayan bir Android ulaşım uygulamasıdır. Haritada anlık araç konumlarını, duraklara yaklaşan otobüsleri, hat güzergâhlarını, güncel sefer saatlerini, çalışan dosya bilgilerini ve geçmiş sefer kayıtlarını tek ekranda hızlıca görüntülemeni sağlar.",
       "createdAt": "2026-12-03T23:20:00+03:00",
       "releases": [
+        {
+          "id": "rel_20261209032844_1df193",
+          "buildType": "debug",
+          "version": null,
+          "notes": "Yeni Belediye Sitesi Uyumu: Sefer saatleri, dosya numaraları, değişiklik bildirimleri ve duyurular yenilenen ulasim.canakkale.bel.tr tablosundan otomatik çekilecek şekilde yenilendi.\n\nDosya No Sistemi Yenilendi: 11K-E KPZ BLD / İlave hataları, son durakta dosya zıplaması, Kentkart bozuk süre sapmaları (Ç7, ÇT3, Ç8, Ç1, 960), 1 seferlik aracın tam gün aracının dosyasını çalması ve Ç10 / hafta sonu yön eşleşmeleri düzeltildi; canlı kilide kendi kendini onarma eklendi.\n\nKalıcı Çok-Günlü Garaj (GRJ): Gece garaja girip ertesi gün veya günlerce sefere çıkmayan araçların 05:00’te silinmesi kaldırıldı; tekrar hatta çıkana kadar GRJ olarak kalıcı gösteriliyor, garaj yan yol koruması ve bakım/kontak koruması eklendi.\n\nKepez Garajı Gerçek Dizilim: Kepez Belediyesi araçları gerçek uydu görüntüsündeki yan yana park sıralarına göre yerleştirildi.\n\nSınırsız Arşiv: Hem garaj kayıtları hem de geçmiş sefer arşivi süresiz saklanacak şekilde güncellendi.",
+          "fileName": "canakkalenext-debug-20261209-0328.apk",
+          "originalFileName": "app-debug.apk",
+          "filePath": "apks/canakkalenext/canakkalenext-debug-20261209-0328.apk",
+          "sizeBytes": 50780647,
+          "uploadedAt": "2026-12-09T03:28:44+03:00"
+        },
         {
           "id": "rel_20261204002827_fa40a2",
           "buildType": "debug",
