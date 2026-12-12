@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T19:37:30+03:00",
+  "updatedAt": "2026-12-12T20:53:33+03:00",
   "apps": [
     {
       "id": "valostore",
@@ -95,6 +95,25 @@
           "filePath": "apks/kalori-hesaplayicisi/kalori-hesaplayicisi-debug-20261207-0002.apk",
           "sizeBytes": 15453921,
           "uploadedAt": "2026-12-07T00:02:14+03:00"
+        }
+      ]
+    },
+    {
+      "id": "araba-proje",
+      "name": "araba proje",
+      "description": "",
+      "createdAt": "2026-12-12T20:53:33+03:00",
+      "releases": [
+        {
+          "id": "rel_20261212205333_a9e5cc",
+          "buildType": "debug",
+          "version": null,
+          "notes": "",
+          "fileName": "araba-proje-debug-20261212-2053.apk",
+          "originalFileName": "app-debug.apk",
+          "filePath": "apks/araba-proje/araba-proje-debug-20261212-2053.apk",
+          "sizeBytes": 6921192,
+          "uploadedAt": "2026-12-12T20:53:33+03:00"
         }
       ]
     }
